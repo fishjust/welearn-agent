@@ -1,0 +1,19 @@
+{
+  "name": "welearn-agent",
+  "version": "0.1.0",
+  "description": "A local, browser-driven agent for WE Learn textbook courseware.",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "launch": "node launch.mjs",
+    "progress": "node refresh.mjs && python progress.py",
+    "solve": "node solve.mjs",
+    "writing": "node solve_writing.mjs"
+  },
+  "dependencies": {
+    "playwright-core": "1.66.1"
+  }
+}
