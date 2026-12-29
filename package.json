@@ -1,6 +1,6 @@
 {
   "name": "welearn-agent",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "A local, browser-driven agent for WE Learn textbook courseware.",
   "type": "module",
   "private": true,

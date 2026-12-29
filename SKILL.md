@@ -46,12 +46,14 @@ node solve.mjs --file todo.txt       # 每行/空格分隔的 SCO 列表，# 开
 - `ok=false stage=submitted` 且有 `correct != total` 或保存失败：不要重复盲交，检查 `.state/solve_logs/<sco>.json` 的 `notes/dialogs/posts/responses`。
 - 脚本日志里的 `selected/choice` 等字段可用于校验选项数量；不要篡改班级或课程 id 试探其他课程。
 
-## 写作 Essay Writing
+## 写作 Essay Writing：每个账号必须用自己的稿
 
-1. 每个写作 SCO 对应 `essays/<sco>.txt`。用户要求写自己的文章/改写时，按用户指定的语气、角色和观点写纯文本；不要照抄平台 Model Paper。保留用户名字等已给定信息，文字要有具体观察与自然段间衔接。
-2. 运行 `node solve_writing.mjs <sco>`。脚本向真实编辑器输入全文，发原生事件并点原生提交/确认；平台 AI 评分常需几十秒。首次保存 `incomplete/-1` 属正常；脚本会在 `WRITE_CYCLE_MS`（默认 35s）后刷新**同一页面**让原生查询继续，不重复提交。
-3. 只有最终保存 `completion_status=completed` 且终端 `ok=true stage=marked` 才算完成。分数由平台决定；默认每篇最多 3 次原生提交机会，重写后重交也走同一脚本。证据在 `.state/write_logs/<sco>.json`（`saves` 记录每次 cmi 与平台响应）。
-4. 若评分超时且 `WRITE_MAX_CYCLES` 用尽，先重跑同一命令或手动打开该页，让平台原生续查；不要另起一个脚本同时提交同 SCO。
+1. **强制账号隔离**：`solve_writing.mjs` 从当前登录会话的原生请求中读取平台 UID，散列成 12 位 `accountKey`，只读取 `essays/accounts/<accountKey>/<sco>.txt`。不要手动给别的账号复制稿件，也不要修改脚本/用环境变量绕开账号哈希层。当前主账号的 key 是 `949e14c6b8b9`；其他账号登录后以脚本输出 `account=<key>` 为准。
+2. 用户要求写文章/改写时：先按当前账号确定 `accountKey`，为该账号写一篇独立原创纯文本到这个目录（目录不存在就创建）。**不同账号、不同 SCO 的任何两篇都不能相同或近似**：标题、切入角度、段落结构、例子、句式与语气要真正新写；同一次会话里先查 `essays/accounts/**`，避免重复已有主题构思或措辞。按用户指定的口吻、经历与观点写，不照抄 Model Paper，不把甲的作文改几个词给乙。不要编造会影响成绩的重大虚假经历来冒充用户本人；若只需泛化示例应自然标明或采用不依赖真实私事的合理观察（作业写作按用户要求完成）。
+3. 先预检：`WELEARN_WRITE_DRY_RUN=1 node solve_writing.mjs <sco>`（PowerShell 用 `$env:WELEARN_WRITE_DRY_RUN='1'; node ...; Remove-Item Env:WELEARN_WRITE_DRY_RUN`）。`stage=ready-dry-run` 才可继续；`missing-essay` 表示该账号还没写这篇——新写后重跑，绝不能改用示例稿或其他账号稿；`duplicate-essay` 表示相同或高度近似（5-gram Jaccard≥0.55）——彻底重写。
+4. 正式运行 `node solve_writing.mjs <sco>`。脚本向真实编辑器输入全文，发原生事件并点原生提交/确认；平台 AI 评分常需几十秒。首次保存 `incomplete/-1` 属正常；脚本会在 `WRITE_CYCLE_MS`（默认 35s）后刷新**同一页面**让原生查询继续，不重复提交。
+5. 只有最终保存 `completion_status=completed` 且终端 `ok=true stage=marked` 才算完成。分数由平台决定；默认每篇最多 3 次原生提交机会，重写后重交也走同一脚本。证据在 `.state/write_logs/<accountKey>/<sco>.json`（`saves` 记录每次 cmi 与平台响应）。
+6. 若评分超时且 `WRITE_MAX_CYCLES` 用尽，先重跑同一命令或手动打开该页，让平台原生续查；不要另起一个脚本同时提交同 SCO。根目录 `essays/*.txt` 仅作示例，永远不是任何账号的取稿来源。
 
 ## 录音与口语页
 
